@@ -33,5 +33,6 @@
   "iconUrl": "https://raw.githubusercontent.com/mydalat/cloudron-rill/main/logo.png",
   "mediaLinks": [
     "https://raw.githubusercontent.com/rilldata/rill/v0.92.1/docs/static/img/build/dashboard/canvas/RTBAds-Canvas-2.png"
-  ]
+  ],
+  "packageUrl": "https://github.com/mydalat/cloudron-rill"
 }
