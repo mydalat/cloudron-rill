@@ -1,3 +1,7 @@
+[0.3.0]
+* HTTP Basic through Cloudron's login now reaches Rill: an nginx inside the container removes the Authorization header that Rill rejected with 401 (which Cloudron turned into a redirect to /login)
+* Rill now listens on 9010 inside the container; nginx on 9009 is the app port. Both run under supervisor
+
 [0.2.0]
 * Project from git: set RILL_GIT_URL (and RILL_GIT_BRANCH, RILL_GIT_SUBDIR) in /app/data/env.sh
 * The app creates its own SSH deploy key; the public key is printed in the log and saved in /app/data/.ssh/deploy_key.pub

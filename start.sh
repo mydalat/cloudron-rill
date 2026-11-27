@@ -1,5 +1,5 @@
 #!/bin/bash
-# Entrypoint. Runs as root for setup, then drops to the cloudron user.
+# Entrypoint. Runs as root for setup, then starts supervisor (nginx + Rill, see supervisord.conf).
 # Writable state lives only in /app/data (Cloudron backs it up); the rest of the filesystem is read-only.
 set -euo pipefail
 
@@ -41,18 +41,8 @@ if [[ "${PROJECT}" == "${LOCAL_PROJECT}" && ! -f "${PROJECT}/rill.yaml" ]]; then
   (cd "${PROJECT}" && gosu cloudron:cloudron env HOME="${HOME}" /app/code/rill init . --olap duckdb --agent none --interactive=false)
 fi
 
-args=(start "${PROJECT}"
-  --no-open
-  --pull-env=false
-  --environment "${RILL_ENVIRONMENT:-prod}"
-  --port 9009
-  --log-format json)
-if [[ "${RILL_PREVIEW:-false}" == "true" ]]; then
-  args+=(--preview)
-fi
-if [[ -n "${CLOUDRON_APP_ORIGIN:-}" ]]; then
-  args+=(--allowed-origins "${CLOUDRON_APP_ORIGIN}")
-fi
-
-echo "==> starting Rill ${RILL_VERSION:-unknown} with project ${PROJECT}"
-exec gosu cloudron:cloudron env HOME="${HOME}" /app/code/rill "${args[@]}"
+# Hand over to supervisor: nginx (port 9009, strips the Authorization header) in front of Rill (port 9010).
+echo "${PROJECT}" > /run/rill-project
+mkdir -p /run/nginx/body /run/nginx/proxy /run/nginx/fastcgi /run/nginx/uwsgi /run/nginx/scgi
+chown -R cloudron:cloudron /run/nginx
+exec /usr/bin/supervisord --configuration /app/pkg/supervisord.conf

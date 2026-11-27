@@ -47,6 +47,13 @@ mcp=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:${PORT}/m
   -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"0"}}}')
 echo "MCP initialize: ${mcp}"; [[ "${mcp}" == 200 ]]
+# Cloudron forwards the client's Authorization header after proxyAuth checked it; the app must still answer.
+basic=$(curl -s -o /dev/null -w '%{http_code}' -u 'svc:secret' "http://127.0.0.1:${PORT}/v1/ping")
+echo "ping with Basic header: ${basic}"; [[ "${basic}" == 200 ]]
+mcpb=$(curl -s -o /dev/null -w '%{http_code}' -u 'svc:secret' -X POST "http://127.0.0.1:${PORT}/mcp" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"0"}}}')
+echo "MCP initialize with Basic header: ${mcpb}"; [[ "${mcpb}" == 200 ]]
 docker exec "${NAME}" test -f /app/data/project/rill.yaml
 bad=$(sudo find "${D1}/home" -type f \( -name '*.so*' -o -name '*.duckdb_extension' \) -exec sh -c 'readelf -lW "$1" 2>/dev/null | grep -q "GNU_STACK.*RWE" && echo "$1"' _ {} \; || true)
 echo "duckdb extensions: $(sudo find "${D1}/home" -type f -name '*.duckdb_extension' | wc -l)"

@@ -1,4 +1,7 @@
 *
 !start.sh
 !sync.sh
+!run-rill.sh
 !env.sh.template
+!nginx.conf
+!supervisord.conf
