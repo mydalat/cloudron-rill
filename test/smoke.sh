@@ -54,6 +54,13 @@ mcpb=$(curl -s -o /dev/null -w '%{http_code}' -u 'svc:secret' -X POST "http://12
   -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"0"}}}')
 echo "MCP initialize with Basic header: ${mcpb}"; [[ "${mcpb}" == 200 ]]
+# Behind Cloudron the request carries the app's real Host name, not a loopback address.
+mcph=$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: report.example.com' -X POST "http://127.0.0.1:${PORT}/mcp" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"0"}}}')
+echo "MCP initialize with the app Host name: ${mcph}"; [[ "${mcph}" == 200 ]]
+uih=$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: report.example.com' "http://127.0.0.1:${PORT}/")
+echo "UI with the app Host name: ${uih}"; [[ "${uih}" == 200 ]]
 docker exec "${NAME}" test -f /app/data/project/rill.yaml
 bad=$(sudo find "${D1}/home" -type f \( -name '*.so*' -o -name '*.duckdb_extension' \) -exec sh -c 'readelf -lW "$1" 2>/dev/null | grep -q "GNU_STACK.*RWE" && echo "$1"' _ {} \; || true)
 echo "duckdb extensions: $(sudo find "${D1}/home" -type f -name '*.duckdb_extension' | wc -l)"

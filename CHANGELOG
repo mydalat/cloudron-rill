@@ -1,3 +1,6 @@
+[0.3.1]
+* MCP works behind Cloudron: /mcp is forwarded with a loopback Host, because Rill's MCP server rejects other Host names on a loopback connection (403 "invalid Host header")
+
 [0.3.0]
 * HTTP Basic through Cloudron's login now reaches Rill: an nginx inside the container removes the Authorization header that Rill rejected with 401 (which Cloudron turned into a redirect to /login)
 * Rill now listens on 9010 inside the container; nginx on 9009 is the app port. Both run under supervisor
