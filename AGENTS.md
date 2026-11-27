@@ -6,8 +6,11 @@ Gói Cloudron cho **Rill** (rilldata), thuộc dự án kho dữ liệu CHIP.VN 
 ## Gói này là gì
 
 - Binary Rill chính thức, **không sửa**, chép từ `rilldata/rill` ghim digest vào `cloudron/base` ghim digest (`Dockerfile`).
-- `start.sh` đặt `HOME` và project trong `/app/data` (chỗ ghi được duy nhất), tắt analytics, `chown` mỗi lần khởi động, lần đầu tạo
-  project DuckDB rỗng, rồi `exec gosu cloudron:cloudron rill start …`.
+- `start.sh` đặt `HOME` và project trong `/app/data` (chỗ ghi được duy nhất), tắt analytics, `chown` mỗi lần khởi động, lấy project từ
+  git nếu có `RILL_GIT_URL` (qua `sync.sh`), không thì dùng project cục bộ (lần đầu tạo DuckDB rỗng), rồi
+  `exec gosu cloudron:cloudron env HOME=… rill start …` (`gosu` đặt lại `HOME` về thư mục chỉ đọc nên phải truyền lại).
+- `sync.sh` clone/fetch repo bằng deploy key do app tự sinh, `reset --hard` (giữ `tmp/`, `.env` vì bị ignore), chép `/app/data/rill.env`
+  thành `.env`. Addon `scheduler` chạy nó mỗi 5 phút; Rill tự nạp lại file đổi.
 - Đăng nhập: Rill không có tài khoản; addon `proxyAuth` của Cloudron chặn trước toàn bộ app. `basicAuth: true` cho client API/MCP.
   **Không bật `supportsBearerAuth`**: Rill không kiểm token, bật lên là ai gửi Bearer bất kỳ cũng vào.
 

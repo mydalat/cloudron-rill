@@ -19,8 +19,8 @@ RUN set -eux; \
     if ldd /app/code/rill | grep -q 'not found'; then ldd /app/code/rill; exit 1; fi; \
     /app/code/rill version | grep -F "${RILL_VERSION}"
 
-COPY start.sh env.sh.template /app/pkg/
-RUN chmod 0755 /app/pkg/start.sh
+COPY start.sh sync.sh env.sh.template /app/pkg/
+RUN chmod 0755 /app/pkg/start.sh /app/pkg/sync.sh && git --version && ssh -V
 
 # CMD, never ENTRYPOINT: keeps Cloudron debug mode usable.
 CMD [ "/app/pkg/start.sh" ]

@@ -1,3 +1,9 @@
+[0.2.0]
+* Project from git: set RILL_GIT_URL (and RILL_GIT_BRANCH, RILL_GIT_SUBDIR) in /app/data/env.sh
+* The app creates its own SSH deploy key; the public key is printed in the log and saved in /app/data/.ssh/deploy_key.pub
+* The scheduler pulls the repository every 5 minutes; Rill reloads changed files without a restart
+* Connector credentials: /app/data/rill.env is copied to the project's .env (never committed)
+
 [0.1.0]
 * Initial package of Rill 0.92.1 on cloudron/base 6.0.1
 * Cloudron login in front of the whole app (proxyAuth), HTTP Basic allowed for API and MCP clients
