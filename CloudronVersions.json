@@ -144,6 +144,56 @@
             "creationDate": "Fri, 27 Nov 2026 13:23:30 GMT",
             "ts": "Fri, 27 Nov 2026 13:23:30 GMT",
             "publishState": "published"
+        },
+        "0.3.1": {
+            "manifest": {
+                "id": "vn.chip.rill",
+                "title": "Rill",
+                "author": "Rill Data, Inc.",
+                "tagline": "Fast operational dashboards and metrics on DuckDB",
+                "description": "Rill is an open-source BI tool for fast operational dashboards. Projects are plain SQL and YAML files: connect a source,\nmodel it with SQL, define metrics, and explore them in interactive dashboards backed by an embedded DuckDB engine.\n\nThis package runs **Rill Developer** (the open-source `rill start` server) unmodified behind Cloudron's login. Rill itself has no user\naccounts, so every visitor must sign in with Cloudron first.\n",
+                "changelog": "* MCP works behind Cloudron: /mcp is forwarded with a loopback Host, because Rill's MCP server rejects other Host names on a loopback connection (403 \"invalid Host header\")\n",
+                "postInstallMessage": "Rill has no accounts of its own: everyone who can open this app can also edit the project and read all data.\nRestrict access to the right users or groups in the app's Access settings.\n\n* Settings are in `/app/data/env.sh` (restart the app after editing). Set `RILL_PREVIEW=true` for a dashboard-only view.\n* Without git, the project lives in `/app/data/project`.\n* Project from git: set `RILL_GIT_URL` (SSH URL), `RILL_GIT_BRANCH` and `RILL_GIT_SUBDIR` in `env.sh` and restart. The app prints its\n  deploy key in the log (also in `/app/data/.ssh/deploy_key.pub`): add it to the repository as a read-only deploy key and restart again.\n  The repository is pulled every 5 minutes and Rill reloads changed files.\n* Connector credentials go in `/app/data/rill.env` (copied to the project's `.env`), never in git.\n* Rill's MCP endpoint is `/mcp`. Clients authenticate with HTTP Basic using a Cloudron account (this bypasses 2FA: use a dedicated account).\n",
+                "icon": "file://logo.png",
+                "version": "0.3.1",
+                "upstreamVersion": "0.92.1",
+                "healthCheckPath": "/v1/ping",
+                "httpPort": 9009,
+                "addons": {
+                    "localstorage": {},
+                    "proxyAuth": {
+                        "basicAuth": true
+                    },
+                    "scheduler": {
+                        "sync": {
+                            "schedule": "*/5 * * * *",
+                            "command": "/app/pkg/sync.sh"
+                        }
+                    }
+                },
+                "memoryLimit": 4294967296,
+                "manifestVersion": 2,
+                "minBoxVersion": "10.0.0",
+                "website": "https://www.rilldata.com",
+                "documentationUrl": "https://docs.rilldata.com",
+                "tags": [
+                    "analytics",
+                    "dashboard",
+                    "bi",
+                    "duckdb"
+                ],
+                "packagerName": "mydalat",
+                "packagerUrl": "https://github.com/mydalat/cloudron-rill",
+                "iconUrl": "https://raw.githubusercontent.com/mydalat/cloudron-rill/main/logo.png",
+                "mediaLinks": [
+                    "https://raw.githubusercontent.com/rilldata/rill/v0.92.1/docs/static/img/build/dashboard/canvas/RTBAds-Canvas-2.png"
+                ],
+                "packageUrl": "https://github.com/mydalat/cloudron-rill",
+                "dockerImage": "ghcr.io/mydalat/cloudron-rill@sha256:f13c0a2c3f68b926b62646f8db901ef2e697d8ccf828053beae74de066401a0d"
+            },
+            "creationDate": "Fri, 27 Nov 2026 13:41:51 GMT",
+            "ts": "Fri, 27 Nov 2026 13:41:51 GMT",
+            "publishState": "published"
         }
     }
 }
