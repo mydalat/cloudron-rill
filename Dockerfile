@@ -20,8 +20,7 @@ RUN set -eux; \
     /app/code/rill version | grep -F "${RILL_VERSION}"
 
 COPY start.sh sync.sh run-rill.sh env.sh.template nginx.conf supervisord.conf /app/pkg/
-RUN chmod 0755 /app/pkg/start.sh /app/pkg/sync.sh /app/pkg/run-rill.sh && git --version && ssh -V \
-    && nginx -t -c /app/pkg/nginx.conf 2>&1 | tail -1 || true
+RUN chmod 0755 /app/pkg/start.sh /app/pkg/sync.sh /app/pkg/run-rill.sh && git --version && ssh -V
 
 
 # CMD, never ENTRYPOINT: keeps Cloudron debug mode usable.
