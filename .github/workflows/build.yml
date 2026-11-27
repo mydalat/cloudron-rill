@@ -1,0 +1,41 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t local/cloudron-rill:ci .
+
+      - name: Smoke test (Cloudron-like runtime)
+        run: test/smoke.sh local/cloudron-rill:ci
+
+      - name: Push to GHCR
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          img="ghcr.io/${{ github.repository }}"
+          ver="$(jq -r .version CloudronManifest.json)"
+          sha="${GITHUB_SHA::7}"
+          for t in "${ver}" "${ver}-${sha}"; do
+            docker tag local/cloudron-rill:ci "${img}:${t}"
+            docker push "${img}:${t}"
+          done
+          digest="$(docker inspect --format '{{index .RepoDigests 0}}' "${img}:${ver}-${sha}")"
+          echo "### Image" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`${digest}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "digest: ${digest}"

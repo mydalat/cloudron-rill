@@ -1,0 +1,47 @@
+#!/bin/bash
+# Entrypoint. Runs as root for setup, then drops to the cloudron user.
+# Writable state lives only in /app/data (Cloudron backs it up); the rest of the filesystem is read-only.
+set -euo pipefail
+
+DATA=/app/data
+export HOME="${DATA}/home"          # ~/.rill (CLI config) and ~/.duckdb (DuckDB extensions) must be writable
+PROJECT="${DATA}/project"
+
+mkdir -p "${HOME}/.rill" "${PROJECT}"
+
+# Operator settings, created once and never overwritten.
+if [[ ! -f "${DATA}/env.sh" ]]; then
+  cp /app/pkg/env.sh.template "${DATA}/env.sh"
+fi
+# shellcheck source=/dev/null
+source "${DATA}/env.sh"
+
+# No usage analytics from a server install.
+if ! grep -qs '^analytics_enabled:' "${HOME}/.rill/config.yaml"; then
+  echo 'analytics_enabled: false' >> "${HOME}/.rill/config.yaml"
+fi
+
+# Cloudron does not preserve ownership across restarts or restores: assert it on every boot.
+chown -R cloudron:cloudron "${DATA}"
+
+# First boot: an empty DuckDB project, so the app is healthy before any dashboards exist.
+if [[ ! -f "${PROJECT}/rill.yaml" ]]; then
+  echo "==> first boot: creating an empty Rill project in ${PROJECT}"
+  (cd "${PROJECT}" && gosu cloudron:cloudron /app/code/rill init . --olap duckdb --agent none --interactive=false)
+fi
+
+args=(start "${PROJECT}"
+  --no-open
+  --pull-env=false
+  --environment "${RILL_ENVIRONMENT:-prod}"
+  --port 9009
+  --log-format json)
+if [[ "${RILL_PREVIEW:-false}" == "true" ]]; then
+  args+=(--preview)
+fi
+if [[ -n "${CLOUDRON_APP_ORIGIN:-}" ]]; then
+  args+=(--allowed-origins "${CLOUDRON_APP_ORIGIN}")
+fi
+
+echo "==> starting Rill ${RILL_VERSION:-unknown}"
+exec gosu cloudron:cloudron /app/code/rill "${args[@]}"

@@ -1,0 +1,37 @@
+{
+  "id": "vn.chip.rill",
+  "title": "Rill",
+  "author": "Rill Data, Inc.",
+  "tagline": "Fast operational dashboards and metrics on DuckDB",
+  "description": "file://DESCRIPTION.md",
+  "changelog": "file://CHANGELOG",
+  "postInstallMessage": "file://POSTINSTALL.md",
+  "icon": "file://logo.png",
+  "version": "0.1.0",
+  "upstreamVersion": "0.92.1",
+  "healthCheckPath": "/v1/ping",
+  "httpPort": 9009,
+  "addons": {
+    "localstorage": {},
+    "proxyAuth": {
+      "basicAuth": true
+    }
+  },
+  "memoryLimit": 4294967296,
+  "manifestVersion": 2,
+  "minBoxVersion": "10.0.0",
+  "website": "https://www.rilldata.com",
+  "documentationUrl": "https://docs.rilldata.com",
+  "tags": [
+    "analytics",
+    "dashboard",
+    "bi",
+    "duckdb"
+  ],
+  "packagerName": "mydalat",
+  "packagerUrl": "https://github.com/mydalat/cloudron-rill",
+  "iconUrl": "https://raw.githubusercontent.com/mydalat/cloudron-rill/main/logo.png",
+  "mediaLinks": [
+    "https://raw.githubusercontent.com/rilldata/rill/v0.92.1/docs/static/img/build/dashboard/canvas/RTBAds-Canvas-2.png"
+  ]
+}

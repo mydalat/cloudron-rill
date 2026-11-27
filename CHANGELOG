@@ -1,0 +1,4 @@
+[0.1.0]
+* Initial package of Rill 0.92.1 on cloudron/base 6.0.1
+* Cloudron login in front of the whole app (proxyAuth), HTTP Basic allowed for API and MCP clients
+* Empty DuckDB project created on first start in /app/data/project
