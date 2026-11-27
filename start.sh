@@ -4,7 +4,8 @@
 set -euo pipefail
 
 DATA=/app/data
-export HOME="${DATA}/home"          # ~/.rill (CLI config) and ~/.duckdb (DuckDB extensions) must be writable
+export HOME="${DATA}/home"          # ~/.rill (CLI config) and ~/.duckdb (DuckDB extensions) must be writable;
+                                    # gosu resets HOME to the user's read-only home, so it is passed again with env
 PROJECT="${DATA}/project"
 
 mkdir -p "${HOME}/.rill" "${PROJECT}"
@@ -27,7 +28,7 @@ chown -R cloudron:cloudron "${DATA}"
 # First boot: an empty DuckDB project, so the app is healthy before any dashboards exist.
 if [[ ! -f "${PROJECT}/rill.yaml" ]]; then
   echo "==> first boot: creating an empty Rill project in ${PROJECT}"
-  (cd "${PROJECT}" && gosu cloudron:cloudron /app/code/rill init . --olap duckdb --agent none --interactive=false)
+  (cd "${PROJECT}" && gosu cloudron:cloudron env HOME="${HOME}" /app/code/rill init . --olap duckdb --agent none --interactive=false)
 fi
 
 args=(start "${PROJECT}"
@@ -44,4 +45,4 @@ if [[ -n "${CLOUDRON_APP_ORIGIN:-}" ]]; then
 fi
 
 echo "==> starting Rill ${RILL_VERSION:-unknown}"
-exec gosu cloudron:cloudron /app/code/rill "${args[@]}"
+exec gosu cloudron:cloudron env HOME="${HOME}" /app/code/rill "${args[@]}"
